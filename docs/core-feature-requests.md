@@ -40,3 +40,30 @@ coreApi.registerDashboardTab(manifest.id, {
 This template's `frontend/index.js` already carries a placeholder
 `position: 11` on its `registerDashboardTab` call — currently a no-op until
 core implements this.
+
+### Implementation notes for whoever picks this up in mff-core
+
+This session has never opened an mff-core checkout (out of scope for this
+repo — see this repo's `CLAUDE.md`), so treat the paths below as pointers to
+verify, not confirmed line numbers. They come from this repo's own dev-harness
+comments, which describe what they're standing in for:
+
+- `registerDashboardTab`/`registerMenuPage` are implemented with an
+  array-push pattern in mff-core's own `moduleSlots.js`
+  (see `dev/src/mockCoreApi.frontend.js`'s comment on `getDashboardTabs`/
+  `getMenuPages`, which re-implements that pattern for the dev harness).
+  That's where the `position` field needs to start being accepted and stored
+  alongside `{key, label, component}`.
+- The real frontend `coreApi` object itself is assembled in
+  `App_frontend/src/core/App.js` (per `dev/src/mockCoreApi.frontend.js`'s
+  header comment) — `registerDashboardTab`'s exported shape lives somewhere
+  in that chain.
+- Wherever the Dashboard component reads `getDashboardTabs()` (or equivalent)
+  to render the tab bar, insert a sort-by-`position` step (ascending, no-
+  `position` tabs keep current append-at-end behavior) before rendering.
+- Core's own built-in Dashboard tabs (File Upload and whatever others exist)
+  need `position` numbers assigned and published somewhere modules can read
+  them at development time (a doc, a constants file, whatever fits core's
+  existing conventions) — otherwise there's nothing for a module to target.
+- No `module.manifest.json` schema change — this is a runtime field on the
+  existing `registerDashboardTab` call only.
