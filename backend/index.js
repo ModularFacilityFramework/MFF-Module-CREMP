@@ -1,0 +1,14 @@
+// Module entry point. mff-core's auto-loader (App_backend/src/core/services/moduleLoader.js)
+// requires this file and calls register(coreApi) once at startup - see docs/coreApi.md
+// for the full coreApi contract. This file is the ONLY place this module talks to core.
+const manifest = require('../module.manifest.json');
+const buildRouter = require('./routes/exampleRoutes');
+
+module.exports = function register(coreApi) {
+  return {
+    router: buildRouter(coreApi),
+    moduleId: manifest.id,
+    label: manifest.label,
+    version: manifest.version
+  };
+};
