@@ -17,10 +17,9 @@
 // reads {key, label, component}, so this field is currently a no-op. It's
 // left in as the shape of a pending core feature request (numeric ordering
 // for the Dashboard tab bar, WordPress-style magic numbers, so a module can
-// land e.g. right after the File Upload tab) - see
-// docs/core-feature-requests.md. Remove it if that request gets dropped;
-// update the value once core actually implements and publishes real
-// position numbers.
+// land e.g. right after the File Upload tab). Remove it if that request
+// gets dropped; update the value once core actually implements and
+// publishes real position numbers.
 import ExampleTab from './components/ExampleTab';
 import manifest from '../module.manifest.json';
 
