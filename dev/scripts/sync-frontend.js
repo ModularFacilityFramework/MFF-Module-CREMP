@@ -9,8 +9,9 @@
 // This is a one-shot copy, not a live sync - re-run `npm run dev:frontend`
 // (or `npm run dev`) after editing files under ../../frontend/ to see the
 // change reflected here. Good enough for manual/visual dev; real hot-reload
-// on core's own code happens once this module is actually symlinked into a
-// real checkout via scripts/install-into-core.js --mode=dev.
+// happens once this module is actually `git clone`d into a real mff-core
+// checkout's App_frontend/src/core/<id>/ (see docs/install.md) - a real
+// checkout, not this harness's own throwaway copy.
 const fs = require('fs');
 const path = require('path');
 

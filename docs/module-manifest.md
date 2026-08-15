@@ -16,9 +16,9 @@ The single source of truth for this module's identity. Both of mff-core's auto-l
 
 | Field | Meaning |
 |---|---|
-| `id` | Unique, stable identifier. Used as the key in `/api/modules`, the `src/core/<id>/` folder name after install, and must exactly match what `register()` returns on both sides. Renaming this later means re-running `install-into-core.js` (old folder won't be cleaned up automatically) and updating `tablePrefix`/`mountPath` consistently. |
+| `id` | Unique, stable identifier. Used as the key in `/api/modules`, the `App_frontend/src/core/<id>/` folder name after install, and must exactly match what `register()` returns on both sides. Renaming this later means re-cloning under the new name (the old folder won't be cleaned up automatically) and updating `tablePrefix`/`mountPath` consistently. |
 | `label` | Human-readable name, shown in the sidebar, the Dashboard tab bar, and the Modules status list in Preferences. |
-| `version` | Free-form string, shown in the Modules status list. Not enforced/compared anywhere — bump it however you like. |
+| `version` | Free-form base string (e.g. `"0.1.0"`). mff-core combines its first two segments with this module's own commit count at load time (mirroring mff-core's own `v0.1.<commitCount>` scheme) to produce what's actually shown in the Modules list — not enforced/compared anywhere itself, bump it however you like. |
 | `tablePrefix` | Every table this module creates in `backend/db/schema.sql` must start with this prefix, no exceptions (avoids collisions with `core_`/`setup_` and every other module's own prefix). |
 | `mountPath` | Where this module's backend router gets mounted, appended to core's own `apiBasePath` (e.g. `/api` + `/example` = `/api/example`). |
 | `backendEntry` | Path to the backend entry file, relative to this module's installed folder root. |

@@ -12,8 +12,7 @@
     "dev:frontend": "node dev/scripts/sync-frontend.js && cd dev && cross-env BROWSER=none react-scripts start",
     "dev:frontend:build": "node dev/scripts/sync-frontend.js && cd dev && react-scripts build",
     "dev:db:setup": "node dev/db/dev-setup.js",
-    "lint": "eslint backend frontend dev --ext .js",
-    "install-into-core": "node scripts/install-into-core.js"
+    "lint": "eslint backend frontend dev --ext .js"
   },
   "dependencies": {
     "express": "^5.1.0",

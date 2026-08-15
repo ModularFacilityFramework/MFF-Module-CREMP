@@ -6,8 +6,8 @@
 // Anything that joins against real core data (e.g. a real setup_users row) can
 // only be smoke-tested against hand-seeded fixture rows in the throwaway
 // <id>_dev database this points at, never real integration behavior - see
-// docs/dev-setup.md. Run scripts/install-into-core.js --mode=dev against a
-// real local mff-core checkout when you need that.
+// docs/dev-setup.md. git clone this module into a real local mff-core
+// checkout's App_frontend/src/core/<id>/ (see docs/install.md) when you need that.
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env.dev') });
 const mariadb = require('mariadb');
 

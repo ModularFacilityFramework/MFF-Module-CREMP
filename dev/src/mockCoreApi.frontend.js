@@ -14,7 +14,7 @@ export const apiDelete = (url, config) => api.delete(url, config);
 
 // Stub - the dev harness has no file storage. Returns the input unchanged so
 // components at least render without crashing; not meaningful for testing
-// actual file-serving behavior (needs install-into-core.js --mode=dev).
+// actual file-serving behavior (needs a real mff-core checkout, see docs/install.md).
 export function buildFileUrl(pathOrFilename) { return pathOrFilename || ''; }
 export function buildPublicAssetUrl(pathOrFilename) { return pathOrFilename || ''; }
 

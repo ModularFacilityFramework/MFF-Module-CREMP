@@ -1,31 +1,33 @@
 # Installing into a real mff-core checkout
 
-`scripts/install-into-core.js` is the **only** sanctioned way this repo's code reaches an mff-core checkout. One-directional — it writes into the target checkout, never back into this repo. Never manually copy files into one yourself.
+This module has exactly one installed location, and it's a real `git clone`, not a copy or symlink from anywhere:
 
-```bash
-node scripts/install-into-core.js --core=<path to mff-core checkout> --mode=dev|prod [--force]
+```
+<mff-core checkout>/App_frontend/src/core/<id>/
 ```
 
-## `--mode=dev` — integration testing against a real checkout
+mff-core's backend requires this module's `backend/` code straight from that same location (see mff-core's `App_backend/src/core/services/moduleLoader.js`) — there is no separate copy under `App_backend/`. One checkout, referenced from both sides. This works whether `<mff-core checkout>` is a dev sandbox or the real production checkout — it's the same operation either way.
 
-**Backend**: symlinks `backend/` and `module.manifest.json` into `<core>/App_backend/src/core/<id>/`. Edits made here show up immediately, no re-run needed — Node's `require()` follows symlinks with no caveats.
+## Install
 
-**Frontend**: always **copies**, even in dev mode — confirmed by actually building mff-core's real `App_frontend` against a symlinked module: CRA's babel-loader only transforms files inside its own `src/`, and a symlinked-in JSX file resolving outside that boundary fails to parse regardless of what it contains (`ModuleScopePlugin`, a separate/narrower check, does allow the import — this is specifically a babel-loader `include` scoping issue). So after editing anything under `frontend/`, **re-run this script again** to pick the change up. There's no way around that without ejecting CRA — flagged here rather than hidden.
+```bash
+git clone git@github.com:ModularFacilityFramework/<this-module's-repo>.git <mff-core checkout>/App_frontend/src/core/<id>
+```
 
-Use `--mode=dev` once a feature is ready to test against real core data (real `setup_users`, real auth, the real sidebar/Dashboard chrome) — the dev harness (`docs/dev-setup.md`) can't give you that.
+(In a real mff-core deployment this is normally done through mff-core's own Modules admin page — Preferences → 🧩 Modules → Install — which runs the same clone server-side and role-gates who can trigger it. Nothing in *this* repo needs to know that happened; from this repo's point of view, it's just been `git clone`d somewhere.)
 
-## `--mode=prod` — the real deploy
+## Update
 
-**Copies** the same files instead (excludes `dev/`, `node_modules/`, `.git/`, `docs/`). Copy, not symlink, for production specifically: a symlink pointing outside the deployed directory tree is fragile for backups/ops — a tarball export of `mff-core` alone would silently miss the target, and if this repo's checkout ever moves or gets deleted, the running app breaks with no obvious cause.
+```bash
+git -C <mff-core checkout>/App_frontend/src/core/<id> pull
+```
 
-## What the script does, every run
+Same thing — mff-core's Modules page has an Update button that does this server-side, or run it directly.
 
-1. Refuses to overwrite an existing target that doesn't look like a previous install of *this same module* — pass `--force` to overwrite anyway.
-2. Symlinks or copies, per `--mode`.
-3. Appends two `.gitignore` lines to the target checkout (one per side) so the installed module folders never get tracked by mff-core's own repo — `.gitignore` can't express "ignore any directory containing a manifest file" as a pattern, so this is done explicitly, once per module, by the script.
-4. Imports `backend/db/schema.sql` against the target's real database, reading `DB_HOST`/`DB_USER`/`DB_PASSWORD`/`DB_NAME` straight out of the target's own `App_backend/.env` — one shared database between core and every module, same as mff-core's own install flow.
-5. Prints (never auto-applies) any npm dependency this module needs that the target's `App_backend`/`App_frontend` `package.json` doesn't already have. Add those yourself, deliberately, as a reviewed step — this script never merges a `package.json`.
+## After installing or updating
 
-## After installing
+Restart mff-core's backend to pick up backend changes (auto-discovered — no `index.js` edit needed). Rebuild mff-core's frontend (`npm run build` from mff-core's repo root) to pick up frontend changes — CRA has no dynamic loading, the component has to be in the compiled bundle.
 
-Restart the target's backend service to pick up the new module (auto-discovered — no `index.js` edit needed, see mff-core's own `App_backend/src/core/services/moduleLoader.js`). For `--mode=prod`, also rebuild the frontend (`npm run build` — CRA has no dynamic loading, the component has to be in the compiled bundle).
+## Why there's no install script in this repo
+
+There used to be one (`scripts/install-into-core.js`) that copied/symlinked this repo's files into an mff-core checkout. That put the module's code in two places on disk and required this repo to know mff-core's internal directory layout — both wrong. A module's code should exist in exactly one place: wherever it's actually `git clone`d. Where that is, and how it gets there, is mff-core's decision to make (see mff-core's own `modulesManagementRoutes.js`) — not something this repo orchestrates.

@@ -8,7 +8,7 @@ MFF-core's own architecture reserves `src/core/<moduleName>/` for modules, but g
 
 - A documented, versioned contract (`coreApi`, see `docs/coreApi.md`) — the *only* way a module talks to core, so this repo never needs an mff-core checkout open alongside it during development.
 - A local dev harness (`dev/`) that stands in for real core, so `npm run dev` works with nothing but this repo checked out.
-- A single script (`scripts/install-into-core.js`) that's the *only* sanctioned way this module's code ever reaches a real mff-core checkout — symlinked for fast dev-mode integration testing, copied for production.
+- Installing means `git clone`-ing this repo directly to `App_frontend/src/core/<id>/` inside a real mff-core checkout (see `docs/install.md`) — a real checkout, `git pull`ed in place to update, never a copy or symlink of one. That's mff-core's own decision (its Modules admin page, or a plain `git clone`), not something this repo needs any tooling for.
 
 ## Quick start
 
@@ -29,7 +29,6 @@ module.manifest.json    # id, label, version, tablePrefix, mountPath - single so
 backend/                 # this module's real Express router + own DB tables
 frontend/                 # this module's real React components
 dev/                       # local dev harness ONLY - never installed into core, see docs/dev-setup.md
-scripts/install-into-core.js  # the only path from this repo into a real mff-core checkout
 docs/                       # coreApi.md, module-manifest.md, dev-setup.md, install.md
 ```
 
