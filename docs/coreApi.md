@@ -50,9 +50,11 @@ Passed to `register(coreApi)` in `frontend/index.js`.
 
 **`useAuth`/`useRoles` are hooks, not pre-resolved values.** They can't be called inside `register()` itself (no component context exists yet at that point) — a component receiving `coreApi` as a prop calls `coreApi.useAuth()` / `coreApi.useRoles(userData)` itself, during its own render, same as calling any other hook. See `frontend/components/ExampleTab.js` for the pattern.
 
-**Pick one registration call per piece of UI, not both:**
+**`registerDashboardTab` and `registerMenuPage` are independent calls — a module may use either or both, not exclusive:**
 - `registerDashboardTab` — embeds as an extra tab inside the existing Dashboard tab bar. Good for something small/contextual.
 - `registerMenuPage` — gets its own standalone page, reached via a button in the left-hand sidebar and its own route. Good for a module with enough of its own UI to deserve a full page.
+
+Both can point at the same component, or different ones, depending on whether the module wants one piece of UI reachable two ways or two distinct pieces of UI. `coreApi` currently has no way to specify placement/order within the Dashboard tab bar (e.g. "after the File Upload tab") — `registerDashboardTab`'s options are just `{key, label, component}`. Requesting a specific position is a coreApi/core-level feature, not something a module can do from its own `register()`.
 
 ## The one hard constraint neither side of coreApi can remove
 
