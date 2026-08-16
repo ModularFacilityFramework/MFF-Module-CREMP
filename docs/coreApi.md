@@ -33,6 +33,28 @@ Deliberately **not** included: `jwtAccessSecret`, `jwtRefreshSecret`, or any oth
 
 `moduleId` must exactly match `module.manifest.json`'s `id` — the loader throws if it doesn't. `router` is a plain Express router; it gets mounted at `${apiBasePath}${manifest.mountPath}`.
 
+### Database: `coreApi.pool` vs this module's own pool
+
+`coreApi.pool` (above) still passes through unchanged, for any genuine cross-cutting need a module might have. But by default, a module's own routes should use its **own dedicated pool** instead: mff-core provisions a dedicated MariaDB database + user for every installed module at Install/Update time (see mff-core's `docs/module-database-provisioning.md`), writing `MODULE_DB_HOST`/`MODULE_DB_USER`/`MODULE_DB_PASSWORD`/`MODULE_DB_NAME` to a `.env` at this module's install root. `backend/config/database.js` reads that file (via `dotenv.parse`, never `dotenv.config` — see the comment in that file for why) and builds a pool from it.
+
+`backend/index.js` shadows `coreApi.pool` with that dedicated pool before handing off to route files, so route files never need to know the difference:
+
+```js
+const manifest = require('../module.manifest.json');
+const modulePool = require('./config/database');
+const buildRouter = require('./routes/exampleRoutes');
+
+module.exports = function register(coreApi) {
+  const moduleApi = { ...coreApi, pool: modulePool };
+  return {
+    router: buildRouter(moduleApi),
+    moduleId: manifest.id,
+    label: manifest.label,
+    version: manifest.version
+  };
+};
+```
+
 ## Frontend `coreApi`
 
 Passed to `register(coreApi)` in `frontend/index.js`.

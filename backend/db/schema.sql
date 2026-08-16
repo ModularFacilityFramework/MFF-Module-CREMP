@@ -4,10 +4,11 @@
 -- prefixed with module.manifest.json's tablePrefix ("example_" by default -
 -- rename both together if you rename the module).
 --
--- Imported by scripts/install-into-core.js against the SAME database
--- mff-core's own schema lives in (one physical database, shared by core and
--- every module - see mff-core's CLAUDE.md "Database" section) and, for local
--- dev, by dev/db/dev-setup.js against a throwaway <id>_dev database.
+-- Imported by mff-core's own moduleDatabaseProvisioner.js, against this
+-- module's own dedicated database (mff_module_<id>) created for it at
+-- Install/Update time - see docs/coreApi.md's database section. For local
+-- dev, dev/db/dev-setup.js imports this same file against a throwaway
+-- <id>_dev database instead - a separate, non-interacting system.
 
 CREATE TABLE IF NOT EXISTS example_things (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,

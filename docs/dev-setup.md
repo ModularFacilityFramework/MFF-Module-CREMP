@@ -2,6 +2,8 @@
 
 Everything below runs with **zero mff-core checkout present on disk** — that's the whole point of the dev harness (`dev/`). It stands in for real core via `coreApi` (see `docs/coreApi.md`), so the module's actual code (`backend/`, `frontend/`) is what's under test, never a copy of it.
 
+This dev-harness database (`<id>_dev`, `dev/.env.dev`) is a separate, non-interacting system from the real-install database (`mff_module_<id>`, module-root `.env`, `MODULE_DB_*`) that mff-core's provisioner sets up on a real Install/Update — don't conflate the two.
+
 ## First time
 
 ```bash
