@@ -20,7 +20,7 @@
     "dotenv": "^16.5.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^6.30.4"
+    "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
     "react-scripts": "5.0.1",
