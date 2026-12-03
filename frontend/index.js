@@ -36,7 +36,7 @@ import manifest from '../module.manifest.json';
 // This example module is a plain page, so it sets neither viewer nor focus.
 // To use core's theme from JavaScript (canvas, charts) read coreApi.theme.color,
 // guarded with `coreApi.theme`; in styles use var(--brand) etc. See README, Theme and layout.
-const ICON = 'Ex';
+const ICON = 'Cr';
 
 export function register(coreApi) {
   coreApi.registerDashboardTab(manifest.id, {
