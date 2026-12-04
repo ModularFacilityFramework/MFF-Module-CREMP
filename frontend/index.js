@@ -3,25 +3,12 @@
 // docs/MFF-Core_module-core-api.md for the full coreApi contract. This file is the ONLY place
 // this module's frontend talks to core.
 //
-// registerDashboardTab and registerMenuPage are independent, not exclusive -
-// a module may use either or both:
-//   - registerDashboardTab: embeds as an extra tab inside the existing
-//     Dashboard tab bar. Good for something small/contextual.
-//   - registerMenuPage: gets its own standalone page, reached via a button in
-//     the left-hand sidebar and its own route. Good for a module with enough
-//     of its own UI to deserve a full page.
-// This template registers both, pointed at the same Dashboard component
-// (see frontend/components/Dashboard.js - the module's own tab bar,
-// styled per docs/MFF-Core_module-ui-guide.md), so both wiring paths are exercised.
-// Delete whichever this module doesn't need.
-//
-// `position` below is NOT part of coreApi today - registerDashboardTab only
-// reads {key, label, component}, so this field is currently a no-op. It's
-// left in as the shape of a pending core feature request (numeric ordering
-// for the Dashboard tab bar, WordPress-style magic numbers, so a module can
-// land e.g. right after the File Upload tab). Remove it if that request
-// gets dropped; update the value once core actually implements and
-// publishes real position numbers.
+// This module is a child of cryoem (manifest "parent", core v0.1.283): its one
+// registerMenuPage entry shows as a sub-tab inside cryoEM's page and indented
+// under cryoEM in the left menu (a normal menu page for a user without cryoem).
+// No registerDashboardTab: core uses the menu page for a hosted module. The
+// page gets no props when standalone, so components read the user from
+// core's useAuth, never from props. viewer/focus flags go on registerMenuPage.
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 
@@ -33,20 +20,12 @@ import manifest from '../module.manifest.json';
 //     viewers): no page padding, and Focus mode is on for the page.
 //   focus: true   - a normal page that benefits from the whole screen (Focus
 //     mode: the F key, Esc to leave).
-// This example module is a plain page, so it sets neither viewer nor focus.
+// Plain page for now; the generated CREMP screens (ScreenHost) will set viewer + focus.
 // To use core's theme from JavaScript (canvas, charts) read coreApi.theme.color,
 // guarded with `coreApi.theme`; in styles use var(--brand) etc. See README, Theme and layout.
 const ICON = 'Cr';
 
 export function register(coreApi) {
-  coreApi.registerDashboardTab(manifest.id, {
-    key: manifest.id,
-    label: manifest.label,
-    icon: ICON,
-    component: () => <Dashboard coreApi={coreApi} />,
-    position: 11 // placeholder - see comment above; real value depends on core's published numbers
-  });
-
   coreApi.registerMenuPage(manifest.id, {
     key: manifest.id,
     label: manifest.label,
