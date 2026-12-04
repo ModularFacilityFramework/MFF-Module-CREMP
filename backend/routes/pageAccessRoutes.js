@@ -1,7 +1,7 @@
-// Which roles can see which of this module's tabs - staff (canManageUsers,
-// checked frontend-side via coreApi.useRoles) always see every tab
-// regardless of what's configured here; this only ever adds visibility for
-// non-staff roles. Everything this module needs from core comes through
+// Which roles can see which of this module's tabs - staff always see every
+// tab regardless of what's configured here; this only ever adds visibility
+// for non-staff roles. Dashboard.js shows tabs by this rule and
+// tabAccess.js enforces it on each tab's data routes. Everything this module needs from core comes through
 // coreApi - see docs/MFF-Core_module-core-api.md for the full contract.
 const express = require('express');
 
@@ -31,7 +31,8 @@ module.exports = function buildRouter(coreApi) {
       }
       res.json({ pages: KNOWN_PAGES, roles, access });
     } catch (err) {
-      res.status(500).json({ error: 'Failed to fetch page access', message: err.message });
+      console.error('[cremp] Failed to fetch page access:', err);
+      res.status(500).json({ error: 'Failed to fetch page access' });
     } finally {
       if (conn) conn.release();
     }
@@ -58,7 +59,8 @@ module.exports = function buildRouter(coreApi) {
       res.json({ success: true });
     } catch (err) {
       if (conn) await conn.rollback();
-      res.status(500).json({ error: 'Failed to update page access', message: err.message });
+      console.error('[cremp] Failed to update page access:', err);
+      res.status(500).json({ error: 'Failed to update page access' });
     } finally {
       if (conn) conn.release();
     }

@@ -3,12 +3,14 @@
 // register() in ../index.js and down to here) - never via a relative require
 // into an mff-core checkout. See docs/MFF-Core_module-core-api.md for the full contract.
 const express = require('express');
+const buildRequireTab = require('./tabAccess');
 
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
+  const requireTab = buildRequireTab(coreApi);
 
-  // GET /api/cremp/things - any authenticated user
-  router.get('/things', coreApi.authenticateToken, async (req, res) => {
+  // GET /api/cremp/things - users who may see the Overview tab
+  router.get('/things', coreApi.authenticateToken, requireTab('overview'), async (req, res) => {
     let conn;
     try {
       conn = await coreApi.pool.getConnection();
@@ -18,7 +20,8 @@ module.exports = function buildRouter(coreApi) {
       );
       res.json(rows);
     } catch (err) {
-      res.status(500).json({ error: 'Failed to fetch things', message: err.message });
+      console.error('[cremp] Failed to fetch things:', err);
+      res.status(500).json({ error: 'Failed to fetch things' });
     } finally {
       if (conn) conn.release();
     }
@@ -40,7 +43,8 @@ module.exports = function buildRouter(coreApi) {
       // core's own pool config) - result.insertId is already a plain Number.
       res.status(201).json({ id: result.insertId, name, owner_id: req.user.id });
     } catch (err) {
-      res.status(500).json({ error: 'Failed to create thing', message: err.message });
+      console.error('[cremp] Failed to create thing:', err);
+      res.status(500).json({ error: 'Failed to create thing' });
     } finally {
       if (conn) conn.release();
     }

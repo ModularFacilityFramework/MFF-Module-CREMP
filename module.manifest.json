@@ -1,7 +1,7 @@
 {
   "id": "cremp",
   "label": "CREMP",
-  "version": "0.1.38",
+  "version": "0.1.39",
   "tablePrefix": "cremp_",
   "mountPath": "/cremp",
   "parent": "cryoem",
