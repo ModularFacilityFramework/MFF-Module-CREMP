@@ -7,8 +7,12 @@ const express = require('express');
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
 
-  // GET /api/cremp/things - anyone core lets use this module (core's Access page)
-  router.get('/things', coreApi.authenticateToken, async (req, res) => {
+  // Page access is core's only (core's Access page): requirePage asks for read
+  // on GET and write on anything else (manifest "accessLevels").
+  const overview = coreApi.requirePage('overview');
+
+  // GET /api/cremp/things - read on the Overview page
+  router.get('/things', coreApi.authenticateToken, overview, async (req, res) => {
     let conn;
     try {
       conn = await coreApi.pool.getConnection();
@@ -25,8 +29,8 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  // POST /api/cremp/things - staff-only example (checkRole gate)
-  router.post('/things', coreApi.authenticateToken, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
+  // POST /api/cremp/things - write on the Overview page; developer/administrator only
+  router.post('/things', coreApi.authenticateToken, overview, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
     const { name } = req.body;
     if (!name) return res.status(400).json({ error: 'name is required' });
 
