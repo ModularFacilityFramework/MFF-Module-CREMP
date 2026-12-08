@@ -8,18 +8,13 @@
 // variables only, never hex, so dark mode comes for free - see
 // docs/MFF-Core_module-ui-guide.md, "Theme and layout" and "Colours".
 //
-// Add a new tab here for every real page/section this module grows -
-// OverviewTab is this template's one example tab, PageAccessTab is a
-// genuinely reusable pattern (gate this module's own tabs by role), not
-// template filler - keep it as new tabs get added.
-import React, { useEffect, useState } from 'react';
+// Add a new tab here for every real page/section this module grows.
+// Who may open the module is decided by core's Access page only; this
+// module keeps no access setting of its own.
+import React from 'react';
 import manifest from '../../module.manifest.json';
 import OverviewTab from './OverviewTab';
-import PageAccessTab from './PageAccessTab';
 
-// 'page-access' is deliberately not in here - it's staff-only by the same
-// canManageUsers check that gates editing it in PageAccessTab.js, not
-// something the access list itself can grant/revoke.
 const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
 ];
@@ -28,7 +23,7 @@ const TABS = [
 // usePageState as its `validate` list, so a saved value that is no longer a
 // real tab (a tab removed from this module later) silently becomes the
 // default instead of an error.
-const ALL_TAB_KEYS = [...TABS.map(t => t.key), 'page-access'];
+const ALL_TAB_KEYS = TABS.map(t => t.key);
 
 // Sub-tab bar, same rules as core's own tab row (ui-guide, "Recurring layout
 // patterns"). Core already pads the page by 8 px, so there is no padding or
@@ -52,45 +47,19 @@ function tabStyle(isActive) {
   };
 }
 
-const loadingStyle = { textAlign: 'center', padding: '20px' };
-
 function Dashboard({ coreApi }) {
-  const { api, useAuth, useRoles, usePageState } = coreApi;
-  const { userData } = useAuth();
-  const { canManageUsers, roles: userRoles } = useRoles(userData);
-
-  // PageAccessTab.js writes this same config - staff always see every tab
-  // (same as elsewhere in this module), everyone else only sees a tab once
-  // one of their roles has been explicitly granted it there.
-  const [access, setAccess] = useState(null);
+  const { usePageState } = coreApi;
   // The selected tab is remembered per user (survives leaving the page, a
   // reload and a logout) - see "usePageState" in docs/MFF-Core_module-core-api.md.
-  // Key shape: <moduleId>.<page>.<what>. If the saved tab is no longer visible
-  // to this user (access revoked), currentTab below falls back to the first
-  // visible one without an error.
+  // Key shape: <moduleId>.<page>.<what>.
   const [activeTab, setActiveTab] = usePageState(`${manifest.id}.dashboard.tab`, 'overview', ALL_TAB_KEYS);
-
-  useEffect(() => {
-    api.get('/cremp/page-access')
-      .then(res => setAccess(res.data.access))
-      .catch(() => setAccess({}));
-  }, [api]);
-
-  if (access === null) return <div style={loadingStyle}>Loading...</div>;
-
-  const visibleTabs = TABS.filter(
-    tab => canManageUsers || (access[tab.key] || []).some(role => userRoles.includes(role))
-  );
-  if (canManageUsers) visibleTabs.push({ key: 'page-access', label: 'Page Access', component: PageAccessTab });
-
-  const currentTab = visibleTabs.find(t => t.key === activeTab) || visibleTabs[0];
-  if (!currentTab) return <div style={loadingStyle}>You don't have access to any tab in this module.</div>;
+  const currentTab = TABS.find(t => t.key === activeTab) || TABS[0];
   const ActiveComponent = currentTab.component;
 
   return (
     <div>
       <div style={tabBarStyle}>
-        {visibleTabs.map(tab => (
+        {TABS.map(tab => (
           <div
             key={tab.key}
             style={tabStyle(tab.key === currentTab.key)}

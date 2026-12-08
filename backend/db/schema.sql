@@ -18,13 +18,3 @@ CREATE TABLE IF NOT EXISTS cremp_things (
   -- module's own dedicated database (see above), which has no setup_users
   -- table at all - that table lives in core's own database.
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Backs PageAccessTab.js / pageAccessRoutes.js: which roles can see which of
--- this module's own tabs. A row's presence means that role has access to
--- that page_key - no row for a page means only staff can see it. The server
--- applies the same rule to a tab's data (backend/routes/tabAccess.js).
-CREATE TABLE IF NOT EXISTS cremp_page_access (
-  page_key VARCHAR(100) NOT NULL,
-  role VARCHAR(50) NOT NULL,
-  PRIMARY KEY (page_key, role)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
