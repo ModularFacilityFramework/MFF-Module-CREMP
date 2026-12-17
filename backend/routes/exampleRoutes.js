@@ -29,28 +29,5 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  // POST /api/cremp/things - write on the Overview page; developer/administrator only
-  router.post('/things', coreApi.authenticateToken, overview, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
-    const { name } = req.body;
-    if (!name) return res.status(400).json({ error: 'name is required' });
-
-    let conn;
-    try {
-      conn = await coreApi.pool.getConnection();
-      const result = await conn.query(
-        'INSERT INTO cremp_things (name, owner_id) VALUES (?, ?)',
-        [name, req.user.id]
-      );
-      // coreApi.pool is created with bigIntAsNumber/insertIdAsNumber (matching
-      // core's own pool config) - result.insertId is already a plain Number.
-      res.status(201).json({ id: result.insertId, name, owner_id: req.user.id });
-    } catch (err) {
-      console.error('[cremp] Failed to create thing:', err);
-      res.status(500).json({ error: 'Failed to create thing' });
-    } finally {
-      if (conn) conn.release();
-    }
-  });
-
   return router;
 };
