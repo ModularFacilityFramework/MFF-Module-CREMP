@@ -10,7 +10,6 @@ async function build() {
 }
 
 module.exports = function registerDailyReport(coreApi) {
-  if (!coreApi.registerDailyReport) return; // core older than 0.1.379
   try {
     coreApi.registerDailyReport(build, { area: 'data' });
   } catch (err) {
