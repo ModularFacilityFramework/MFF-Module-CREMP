@@ -10,8 +10,7 @@ import styles from '../styles/OverviewTab.module.css';
 
 function OverviewTab({ coreApi }) {
   const { api, dates } = coreApi;
-  // User help (core v0.1.303): draws nothing on an older core or while the page is missing.
-  const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || (() => null);
+  const { HelpIcon } = coreApi.ui;
   const [things, setThings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -34,10 +33,8 @@ function OverviewTab({ coreApi }) {
         <ul>
           {things.map(t => {
             // Every date on screen goes through core's formatter (day month
-            // year) - never the raw API value. coreApi.dates needs core
-            // v0.1.247 or later; an older core shows no date at all.
-            const added = dates ? dates.formatDate(t.created_at) : '';
-            return <li key={t.id}>{t.name}{added && ` (added ${added})`}</li>;
+            // year) - never the raw API value.
+            return <li key={t.id}>{t.name} (added {dates.formatDate(t.created_at)})</li>;
           })}
         </ul>
       )}
