@@ -27,6 +27,7 @@ const ALL_TAB_KEYS = TABS.map(t => t.key);
 
 function Dashboard({ coreApi }) {
   const { usePageState } = coreApi;
+  const { Tabs } = coreApi.ui;
   // The selected tab is remembered per user (survives leaving the page, a
   // reload and a logout) - see "usePageState" in docs/MFF-Core_module-core-api.md.
   // Key shape: <moduleId>.<page>.<what>.
@@ -36,20 +37,13 @@ function Dashboard({ coreApi }) {
 
   return (
     <div>
-      <div className="mff-tabs mff-subtabs" role="tablist">
-        {TABS.map(tab => (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            className="mff-tab"
-            aria-selected={tab.key === currentTab.key}
-            onClick={() => setActiveTab(tab.key)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        subtabs
+        tabs={TABS.map(({ key, label }) => ({ key, label }))}
+        value={currentTab.key}
+        onChange={setActiveTab}
+        label="CREMP"
+      />
       <ActiveComponent coreApi={coreApi} />
     </div>
   );
