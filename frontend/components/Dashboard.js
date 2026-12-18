@@ -25,28 +25,6 @@ const TABS = [
 // default instead of an error.
 const ALL_TAB_KEYS = TABS.map(t => t.key);
 
-// Sub-tab bar, same rules as core's own tab row (ui-guide, "Recurring layout
-// patterns"). Core already pads the page by 8 px, so there is no padding or
-// card of our own around the content, only a small gap under the bar.
-const tabBarStyle = {
-  display: 'flex',
-  borderBottom: '1px solid var(--line)',
-  marginBottom: 'var(--page-padding)',
-  backgroundColor: 'var(--surface-alt)'
-};
-
-function tabStyle(isActive) {
-  return {
-    padding: '6px 14px',
-    cursor: 'pointer',
-    backgroundColor: isActive ? 'var(--surface)' : 'transparent',
-    borderBottom: isActive ? '2px solid var(--brand)' : '2px solid transparent',
-    color: isActive ? 'var(--brand)' : 'var(--ink)',
-    fontWeight: isActive ? 600 : 'normal',
-    fontSize: '13px'
-  };
-}
-
 function Dashboard({ coreApi }) {
   const { usePageState } = coreApi;
   // The selected tab is remembered per user (survives leaving the page, a
@@ -58,15 +36,18 @@ function Dashboard({ coreApi }) {
 
   return (
     <div>
-      <div style={tabBarStyle}>
+      <div className="mff-tabs mff-subtabs" role="tablist">
         {TABS.map(tab => (
-          <div
+          <button
             key={tab.key}
-            style={tabStyle(tab.key === currentTab.key)}
+            type="button"
+            role="tab"
+            className="mff-tab"
+            aria-selected={tab.key === currentTab.key}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
-          </div>
+          </button>
         ))}
       </div>
       <ActiveComponent coreApi={coreApi} />
