@@ -3,12 +3,10 @@
 // docs/MFF-Core_module-core-api.md for the full coreApi contract. This file is the ONLY place
 // this module's frontend talks to core.
 //
-// This module is a child of cryoem (manifest "parent", core v0.1.283): its one
-// registerMenuPage entry shows as a sub-tab inside cryoEM's page and indented
-// under cryoEM in the left menu (a normal menu page for a user without cryoem).
-// No registerDashboardTab: core uses the menu page for a hosted module. The
-// page gets no props when standalone, so components read the user from
-// core's useAuth, never from props. viewer/focus flags go on registerMenuPage.
+// Its one registerMenuPage entry is the module's page; where it sits in the
+// menu is decided by core alone, and this module depends on no other module.
+// No registerDashboardTab. The page gets no props, so components read the
+// user from core's useAuth, never from props. viewer/focus flags go on registerMenuPage.
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 

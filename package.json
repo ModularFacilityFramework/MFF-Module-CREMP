@@ -2,7 +2,7 @@
   "name": "mff-module-cremp",
   "version": "0.1.0",
   "private": true,
-  "description": "MFF module cremp: CREMP (cryoEM) pages, installed into the cryoEM module.",
+  "description": "MFF module cremp: CREMP pages.",
   "engines": {
     "node": ">=20.0.0"
   },
